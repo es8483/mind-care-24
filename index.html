@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마음이음 - 애착유형 기반 24시간 AI 심리 상담</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #7C9A92;
+  --primary-light: #A8C5BB;
+  --primary-dark: #5B7B73;
+  --accent: #E8C4A0;
+  --accent-light: #F2DCC4;
+  --bg: #FDF8F4;
+  --bg-card: #FFFFFF;
+  --text: #3D3D3D;
+  --text-light: #6B6B6B;
+  --text-muted: #999999;
+  --border: #E8E0D8;
+  --shadow: rgba(124,154,146,0.12);
+  --danger: #D4726A;
+  --safe: #7C9A92;
+  --chat-user: #E8F4F0;
+  --chat-ai: #F8F2EC;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: 0.3s ease;
+}
+
+[data-theme="dark"] {
+  --primary: #8FB8AD;
+  --primary-light: #6A9488;
+  --primary-dark: #A8D0C4;
+  --accent: #D4A574;
+  --accent-light: #4A3F35;
+  --bg: #1A1D1C;
+  --bg-card: #242827;
+  --text: #E0DDD8;
+  --text-light: #A0A0A0;
+  --text-muted: #707070;
+  --border: #3A3D3C;
+  --shadow: rgba(0,0,0,0.3);
+  --chat-user: #2A3532;
+  --chat-ai: #302C28;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  transition: background var(--transition), color var(--transition);
+}
+
+a { color: var(--primary); text-decoration: none; }
+
+/* ===== Animations ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.fade-in { animation: fadeInUp 0.6s ease both; }
+.fade-in-delay-1 { animation-delay: 0.15s; }
+.fade-in-delay-2 { animation-delay: 0.3s; }
+.fade-in-delay-3 { animation-delay: 0.45s; }
+
+/* ===== Scroll Reveal ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== Navigation ===== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(253,248,244,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+[data-theme="dark"] .nav {
+  background: rgba(26,29,28,0.85);
+}
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-logo {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-light);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+.nav-links a:hover { color: var(--primary); }
+.theme-toggle {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all var(--transition);
+}
+.theme-toggle:hover { border-color: var(--primary); }
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--text);
+  margin: 5px 0;
+  transition: all var(--transition);
+}
+
+/* ===== Hero ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(124,154,146,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 50%, rgba(232,196,160,0.08) 0%, transparent 50%);
+  animation: float 8s ease-in-out infinite;
+}
+.hero-content { position: relative; z-index: 1; max-width: 700px; }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-size: 0.85rem;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 28px;
+}
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  background: #5CBF8A;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--primary);
+}
+.hero p {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-bottom: 36px;
+  line-height: 1.8;
+}
+.hero-buttons {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 20px rgba(124,154,146,0.3);
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(124,154,146,0.4);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+.btn-outline:hover {
+  background: var(--primary);
+  color: white;
+}
+.btn-sm {
+  padding: 10px 22px;
+  font-size: 0.9rem;
+}
+
+/* ===== Section ===== */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+.section-header h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.section-header p {
+  color: var(--text-light);
+  font-size: 1.05rem;
+}
+
+/* ===== About / Types ===== */
+.types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.type-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  transition: all var(--transition);
+}
+.type-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+.type-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin: 0 auto 16px;
+}
+.type-card:nth-child(1) .type-icon { background: #E8F5E9; }
+.type-card:nth-child(2) .type-icon { background: #E3F2FD; }
+.type-card:nth-child(3) .type-icon { background: #FFF3E0; }
+.type-card:nth-child(4) .type-icon { background: #FCE4EC; }
+[data-theme="dark"] .type-card:nth-child(1) .type-icon { background: #1B3A1E; }
+[data-theme="dark"] .type-card:nth-child(2) .type-icon { background: #1A2A3A; }
+[data-theme="dark"] .type-card:nth-child(3) .type-icon { background: #3A2A1A; }
+[data-theme="dark"] .type-card:nth-child(4) .type-icon { background: #3A1A2A; }
+.type-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.type-card p {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+/* ===== Diagnosis Test ===== */
+#diagnosis {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.question-counter {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.question-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 28px;
+  line-height: 1.6;
+  min-height: 60px;
+}
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.option-btn {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.option-btn:hover {
+  border-color: var(--primary);
+  background: var(--chat-user);
+}
+.option-btn.selected {
+  border-color: var(--primary);
+  background: var(--chat-user);
+  font-weight: 600;
+}
+.option-btn .option-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.option-btn.selected .option-num {
+  background: var(--primary);
+  color: white;
+}
+.diagnosis-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ===== Result ===== */
+.result-container {
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+}
+.result-type-badge {
+  display: inline-block;
+  padding: 10px 28px;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.result-type-badge.secure { background: #E8F5E9; color: #2E7D32; }
+.result-type-badge.avoidant { background: #E3F2FD; color: #1565C0; }
+.result-type-badge.anxious { background: #FFF3E0; color: #E65100; }
+.result-type-badge.disorganized { background: #FCE4EC; color: #C62828; }
+[data-theme="dark"] .result-type-badge.secure { background: #1B3A1E; color: #81C784; }
+[data-theme="dark"] .result-type-badge.avoidant { background: #1A2A3A; color: #64B5F6; }
+[data-theme="dark"] .result-type-badge.anxious { background: #3A2A1A; color: #FFB74D; }
+[data-theme="dark"] .result-type-badge.disorganized { background: #3A1A2A; color: #E57373; }
+.result-description {
+  font-size: 1rem;
+  color: var(--text-light);
+  line-height: 1.8;
+  margin-bottom: 16px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.result-scores {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 500px;
+  margin: 24px auto;
+}
+.score-item {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+.score-item .label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.score-item .value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.result-advice {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 600px;
+  text-align: left;
+}
+.result-advice h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--primary);
+}
+.result-advice ul {
+  list-style: none;
+  padding: 0;
+}
+.result-advice li {
+  padding: 6px 0;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+.result-advice li::before {
+  content: '✦ ';
+  color: var(--accent);
+}
+
+/* ===== Chat ===== */
+.chat-section {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.chat-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+}
+.chat-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chat-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: white;
+}
+.chat-header-info h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.chat-header-info p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.chat-topics {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.topic-chip {
+  padding: 6px 16px;
+  border-radius: 50px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+  color: var(--text-light);
+}
+.topic-chip:hover, .topic-chip.active {
+  border-color: var(--primary);
+  background: var(--chat-user);
+  color: var(--primary);
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.message {
+  display: flex;
+  gap: 10px;
+  max-width: 85%;
+  animation: slideIn 0.3s ease;
+}
+.message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.message-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.message.ai .message-avatar {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white;
+}
+.message.user .message-avatar {
+  background: var(--accent);
+  color: white;
+}
+.message-bubble {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.message.ai .message-bubble {
+  background: var(--chat-ai);
+  border-bottom-left-radius: 4px;
+}
+.message.user .message-bubble {
+  background: var(--chat-user);
+  border-bottom-right-radius: 4px;
+}
+.message-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 14px 18px;
+  background: var(--chat-ai);
+  border-radius: var(--radius);
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: pulse 1.4s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+.chat-input-area {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.chat-input {
+  flex: 1;
+  padding: 12px 18px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.92rem;
+  outline: none;
+  resize: none;
+  max-height: 120px;
+  line-height: 1.5;
+  color: var(--text);
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+.chat-input:focus { border-color: var(--primary); }
+.chat-input::placeholder { color: var(--text-muted); }
+.send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+.send-btn:hover { background: var(--primary-dark); transform: scale(1.05); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.send-btn svg { width: 20px; height: 20px; }
+
+/* ===== Info Section ===== */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.info-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.info-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+.info-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.info-card p {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+/* ===== Emergency Banner ===== */
+.emergency-banner {
+  background: #FFF5F5;
+  border: 1px solid #FFCDD2;
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+  margin: 40px auto;
+  max-width: 700px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+[data-theme="dark"] .emergency-banner {
+  background: #2A1A1A;
+  border-color: #5A2A2A;
+}
+.emergency-banner .icon { font-size: 1.5rem; flex-shrink: 0; }
+.emergency-banner h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--danger);
+  margin-bottom: 6px;
+}
+.emergency-banner p {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+.emergency-banner a {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ===== API Key Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 36px 32px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.modal p {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.modal input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  background: var(--bg);
+  color: var(--text);
+  margin-bottom: 16px;
+  outline: none;
+  font-family: monospace;
+}
+.modal input:focus { border-color: var(--primary); }
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ===== Footer ===== */
+.footer {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  padding: 40px 24px;
+  text-align: center;
+}
+.footer p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  line-height: 1.7;
+}
+.footer .disclaimer {
+  max-width: 600px;
+  margin: 0 auto 16px;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+/* ===== Scrollbar ===== */
+.chat-messages::-webkit-scrollbar { width: 6px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  z-index: 3000;
+  transition: transform 0.3s ease;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== Clear Chat ===== */
+.clear-chat-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.clear-chat-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hamburger { display: block; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    gap: 16px;
+  }
+  .hero h1 { font-size: 1.8rem; }
+  .chat-container { height: 500px; }
+  .result-scores { grid-template-columns: 1fr; }
+  #diagnosis { padding: 28px 20px; }
+  .types-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .types-grid { grid-template-columns: 1fr; }
+  .chat-container { height: 450px; }
+  .hero-buttons { flex-direction: column; }
+  .btn { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span>&#x1F49C;</span> 마음이음
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">애착유형</a></li>
+      <li><a href="#test-section">진단하기</a></li>
+      <li><a href="#chat-section">상담하기</a></li>
+      <li><a href="#info-section">이용안내</a></li>
+      <li>
+        <button class="theme-toggle" id="themeToggle" title="테마 전환">
+          <span id="themeIcon">&#x1F319;</span>
+        </button>
+      </li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="메뉴">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-badge fade-in">
+      <span class="dot"></span> 24시간 AI 상담 운영 중
+    </div>
+    <h1 class="fade-in fade-in-delay-1">
+      당신의 <em>마음</em>을 이해하는<br>따뜻한 AI 상담사
+    </h1>
+    <p class="fade-in fade-in-delay-2">
+      애착유형 진단을 통해 나를 이해하고,<br>
+      맞춤형 AI 상담으로 마음의 안정을 찾아보세요.
+    </p>
+    <div class="hero-buttons fade-in fade-in-delay-3">
+      <button class="btn btn-primary" onclick="scrollToSection('test-section')">
+        &#x1F4CB; 무료 진단 시작
+      </button>
+      <button class="btn btn-outline" onclick="scrollToSection('about')">
+        애착유형 알아보기
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+  <div class="section-header reveal">
+    <h2>4가지 애착유형</h2>
+    <p>어린 시절 형성된 애착유형은 성인기 관계 패턴에 영향을 줍니다</p>
+  </div>
+  <div class="types-grid">
+    <div class="type-card reveal">
+      <div class="type-icon">&#x1F33F;</div>
+      <h3>안정형</h3>
+      <p>타인과의 친밀감에 편안함을 느끼며, 건강한 방식으로 감정을 표현하고 관계를 유지합니다.</p>
+    </div>
+    <div class="type-card reveal">
+      <div class="type-icon">&#x1F9CA;</div>
+      <h3>회피형</h3>
+      <p>독립성을 중시하며, 깊은 감정적 유대에 불편함을 느끼고 거리를 유지하려 합니다.</p>
+    </div>
+    <div class="type-card reveal">
+      <div class="type-icon">&#x1F30A;</div>
+      <h3>불안형</h3>
+      <p>관계에서 불안감을 자주 느끼며, 상대의 애정을 확인받고 싶어하고 버림받는 것을 두려워합니다.</p>
+    </div>
+    <div class="type-card reveal">
+      <div class="type-icon">&#x1F32A;&#xFE0F;</div>
+      <h3>혼란형</h3>
+      <p>친밀감을 원하면서도 두려워하며, 관계에서 갈등적인 감정을 경험합니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Diagnosis Test -->
+<section class="section" id="test-section">
+  <div class="section-header reveal">
+    <h2>애착유형 진단</h2>
+    <p>12개의 질문을 통해 나의 애착유형을 알아보세요</p>
+  </div>
+  <div id="diagnosis" class="reveal">
+    <div id="testContent">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="question-counter" id="questionCounter">질문 1 / 12</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="diagnosis-nav">
+        <button class="btn btn-outline btn-sm" id="prevBtn" onclick="prevQuestion()" style="visibility: hidden">&#x2190; 이전</button>
+        <button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextQuestion()" disabled>다음 &#x2192;</button>
+      </div>
+    </div>
+    <div id="resultContent" style="display:none"></div>
+  </div>
+</section>
+
+<!-- Chat Section -->
+<section class="section" id="chat-section">
+  <div class="section-header reveal">
+    <h2>AI 심리 상담</h2>
+    <p>진단 결과를 바탕으로 맞춤형 상담을 받아보세요</p>
+  </div>
+  <div class="chat-section">
+    <div class="chat-container reveal" id="chatContainer">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-avatar">&#x1F49C;</div>
+          <div class="chat-header-info">
+            <h3>마음이음 상담사</h3>
+            <p id="chatStatus">진단을 먼저 완료해주세요</p>
+          </div>
+        </div>
+        <button class="clear-chat-btn" onclick="clearChat()">대화 초기화</button>
+      </div>
+      <div class="chat-topics" id="chatTopics">
+        <button class="topic-chip active" data-topic="general">자유 상담</button>
+        <button class="topic-chip" data-topic="love">연애/관계</button>
+        <button class="topic-chip" data-topic="work">직장/학교</button>
+        <button class="topic-chip" data-topic="family">가족</button>
+        <button class="topic-chip" data-topic="self">자존감</button>
+        <button class="topic-chip" data-topic="anxiety">불안/스트레스</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message ai">
+          <div class="message-avatar">&#x1F49C;</div>
+          <div>
+            <div class="message-bubble">
+              안녕하세요! 저는 마음이음 AI 상담사입니다. 먼저 위의 애착유형 진단을 완료하시면, 당신에게 맞는 상담을 시작할 수 있어요. &#x1F60A;
+            </div>
+            <div class="message-time" id="initTime"></div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="메시지를 입력하세요..." rows="1" disabled></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Info Section -->
+<section class="section" id="info-section">
+  <div class="section-header reveal">
+    <h2>이용 안내</h2>
+    <p>안전하고 편안한 상담 환경을 제공합니다</p>
+  </div>
+  <div class="info-grid">
+    <div class="info-card reveal">
+      <div class="info-icon">&#x1F553;</div>
+      <div>
+        <h3>24시간 이용 가능</h3>
+        <p>언제든 마음이 힘들 때, AI 상담사가 항상 곁에 있습니다. 시간 제약 없이 이용하세요.</p>
+      </div>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon">&#x1F512;</div>
+      <div>
+        <h3>완전한 익명성</h3>
+        <p>회원가입이 필요 없으며, 모든 대화는 브라우저에만 저장됩니다. 서버로 전송되지 않습니다.</p>
+      </div>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon">&#x1F4BE;</div>
+      <div>
+        <h3>대화 기록 저장</h3>
+        <p>상담 내역은 로컬에 자동 저장되어, 이전 대화를 이어서 진행할 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon">&#x1F3AF;</div>
+      <div>
+        <h3>맞춤형 상담</h3>
+        <p>애착유형 진단 결과를 바탕으로 개인 맞춤형 상담을 제공합니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency -->
+  <div class="emergency-banner reveal">
+    <div class="icon">&#x1F6A8;</div>
+    <div>
+      <h4>위기 상황 시 전문 기관에 연락해주세요</h4>
+      <p>
+        자살예방상담전화: <a href="tel:1393">1393</a> (24시간)<br>
+        정신건강위기상담전화: <a href="tel:1577-0199">1577-0199</a> (24시간)<br>
+        생명의전화: <a href="tel:1588-9191">1588-9191</a><br><br>
+        본 서비스는 전문 심리치료를 대체할 수 없습니다. 심각한 정신건강 문제가 있을 경우 반드시 전문가의 도움을 받으세요.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="disclaimer">
+    &#x26A0;&#xFE0F; 본 서비스는 AI 기반 상담 보조 도구이며, 전문적인 심리치료나 의료 서비스를 대체하지 않습니다.
+    심각한 심리적 어려움이 있을 경우 반드시 전문 상담사 또는 의료기관을 방문해주세요.
+    모든 대화 데이터는 사용자의 브라우저(Local Storage)에만 저장되며, 외부 서버로 전송되지 않습니다.
+  </div>
+  <p>&copy; 2024 마음이음. All rights reserved.</p>
+  <p style="font-size:0.75rem; color:var(--text-muted);">Powered by Claude AI | 개인정보는 로컬에서만 처리됩니다</p>
+</footer>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <h3>&#x1F511; API 키 설정</h3>
+    <p>Claude AI 상담을 이용하려면 Anthropic API 키가 필요합니다.
+    키는 브라우저에만 저장되며, 외부로 전송되지 않습니다.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-api..." />
+    <div class="modal-buttons">
+      <button class="btn btn-outline btn-sm" onclick="closeApiModal()">취소</button>
+      <button class="btn btn-primary btn-sm" onclick="saveApiKey()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Data =====
+const questions = [
+  { text: "친한 사람에게 속마음을 이야기하는 것이 편안하다.", types: { secure: 1, avoidant: -1 } },
+  { text: "상대방이 연락이 없으면 불안하거나 걱정된다.", types: { anxious: 1, secure: -0.5 } },
+  { text: "누군가와 너무 가까워지는 것이 부담스럽다.", types: { avoidant: 1, secure: -0.5 } },
+  { text: "관계에서 상처받을까 봐 미리 거리를 둔다.", types: { avoidant: 1, disorganized: 0.5 } },
+  { text: "상대방의 사랑을 자주 확인받고 싶다.", types: { anxious: 1, secure: -0.5 } },
+  { text: "갈등이 생기면 대화로 해결하려고 노력한다.", types: { secure: 1, avoidant: -0.5 } },
+  { text: "사랑하는 사람이 떠날까 봐 항상 불안하다.", types: { anxious: 1, disorganized: 0.5 } },
+  { text: "혼자 있는 시간이 편하고 자유롭다고 느낀다.", types: { avoidant: 1, anxious: -0.5 } },
+  { text: "가까운 관계를 원하면서도 두려움을 느낀다.", types: { disorganized: 1, anxious: 0.5 } },
+  { text: "다른 사람을 쉽게 믿고 의지할 수 있다.", types: { secure: 1, disorganized: -0.5 } },
+  { text: "관계에서 감정 기복이 심한 편이다.", types: { disorganized: 1, anxious: 0.5 } },
+  { text: "연인이나 친구에게 나의 약한 모습을 보여줄 수 있다.", types: { secure: 1, avoidant: -1 } }
+];
+
+const typeInfo = {
+  secure: {
+    name: "안정형",
+    emoji: "&#x1F33F;",
+    className: "secure",
+    description: "당신은 안정형 애착유형입니다. 타인과의 관계에서 편안함을 느끼며, 건강한 방식으로 감정을 표현하고 소통합니다. 자신과 타인 모두를 신뢰하는 경향이 있습니다.",
+    advice: [
+      "현재의 건강한 관계 패턴을 유지하세요",
+      "주변 사람들에게 긍정적인 영향을 줄 수 있습니다",
+      "자기 성장을 위한 새로운 도전을 시도해보세요",
+      "다른 유형의 사람들을 이해하고 도와줄 수 있습니다"
+    ]
+  },
+  avoidant: {
+    name: "회피형",
+    emoji: "&#x1F9CA;",
+    className: "avoidant",
+    description: "당신은 회피형 애착유형입니다. 독립성과 자율성을 중요시하며, 깊은 감정적 유대에 불편함을 느낄 수 있습니다. 감정을 내면에 간직하는 경향이 있습니다.",
+    advice: [
+      "감정을 표현하는 연습을 조금씩 시작해보세요",
+      "친밀한 관계가 자유를 빼앗는 것이 아님을 기억하세요",
+      "신뢰할 수 있는 한 사람에게 먼저 마음을 열어보세요",
+      "혼자만의 시간도 중요하지만, 함께하는 가치도 느껴보세요"
+    ]
+  },
+  anxious: {
+    name: "불안형",
+    emoji: "&#x1F30A;",
+    className: "anxious",
+    description: "당신은 불안형 애착유형입니다. 관계에서 사랑과 안정을 강하게 원하며, 상대의 관심과 애정을 확인받고 싶어합니다. 거절이나 이별에 대한 두려움이 있을 수 있습니다.",
+    advice: [
+      "자기 자신의 가치를 먼저 인정해주세요",
+      "상대의 행동을 과해석하지 않도록 의식해보세요",
+      "불안할 때 심호흡과 함께 현재에 집중하세요",
+      "자신만의 취미와 활동으로 자존감을 키워보세요"
+    ]
+  },
+  disorganized: {
+    name: "혼란형",
+    emoji: "&#x1F32A;&#xFE0F;",
+    className: "disorganized",
+    description: "당신은 혼란형 애착유형입니다. 친밀감을 원하면서도 동시에 두려워하는 양가적인 감정을 경험합니다. 관계에서 갈등적인 패턴이 나타날 수 있습니다.",
+    advice: [
+      "자신의 감정 패턴을 관찰하고 인식하는 것부터 시작하세요",
+      "안전하다고 느끼는 관계에서 조금씩 신뢰를 쌓아보세요",
+      "전문 상담을 통해 과거의 경험을 다루는 것을 고려해보세요",
+      "자기 자신에게 인내심을 가지세요 - 변화는 천천히 옵니다"
+    ]
+  }
+};
+
+const topicPrompts = {
+  general: "자유롭게 이야기해주세요.",
+  love: "연애나 관계에 대해 이야기해볼까요?",
+  work: "직장이나 학교에서의 고민이 있으신가요?",
+  family: "가족 관계에 대해 이야기해볼까요?",
+  self: "자존감에 대한 이야기를 나눠볼까요?",
+  anxiety: "불안이나 스트레스에 대해 이야기해볼까요?"
+};
+
+// ===== State =====
+let currentQuestion = 0;
+let answers = new Array(questions.length).fill(null);
+let diagnosisResult = null;
+let chatHistory = [];
+let isWaiting = false;
+let currentTopic = "general";
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadTheme();
+  loadDiagnosisResult();
+  loadChatHistory();
+  renderQuestion();
+  initScrollReveal();
+  initTopicChips();
+  initChatInput();
+  document.getElementById('initTime').textContent = formatTime(new Date());
+});
+
+// ===== Theme =====
+function loadTheme() {
+  const theme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  updateThemeIcon(theme);
+}
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  updateThemeIcon(next);
+}
+function updateThemeIcon(theme) {
+  document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '&#x2600;&#xFE0F;' : '&#x1F319;';
+}
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+// ===== Mobile Menu =====
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+// ===== Scroll =====
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ===== Diagnosis =====
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById('questionCounter').textContent = `질문 ${currentQuestion + 1} / ${questions.length}`;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressFill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+
+  const labels = ['전혀 그렇지 않다', '그렇지 않다', '보통이다', '그렇다', '매우 그렇다'];
+  const optionsList = document.getElementById('optionsList');
+  optionsList.innerHTML = '';
+  labels.forEach((label, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQuestion] === i + 1 ? ' selected' : '');
+    btn.innerHTML = `<span class="option-num">${i + 1}</span> ${label}`;
+    btn.onclick = () => selectOption(i + 1);
+    optionsList.appendChild(btn);
+  });
+
+  document.getElementById('prevBtn').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = answers[currentQuestion] === null;
+  nextBtn.textContent = currentQuestion === questions.length - 1 ? '결과 보기 →' : '다음 →';
+}
+
+function selectOption(value) {
+  answers[currentQuestion] = value;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === value - 1);
+  });
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (answers[currentQuestion] === null) return;
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    calculateResult();
+  }
+}
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function calculateResult() {
+  const scores = { secure: 0, avoidant: 0, anxious: 0, disorganized: 0 };
+  questions.forEach((q, i) => {
+    const answer = answers[i];
+    for (const [type, weight] of Object.entries(q.types)) {
+      scores[type] += answer * weight;
+    }
+  });
+
+  // Normalize
+  const maxPossible = 5 * questions.length;
+  for (const type in scores) {
+    scores[type] = Math.max(0, scores[type]);
+  }
+  const total = Object.values(scores).reduce((a, b) => a + b, 0) || 1;
+  const percentages = {};
+  for (const type in scores) {
+    percentages[type] = Math.round((scores[type] / total) * 100);
+  }
+
+  const dominant = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  diagnosisResult = { type: dominant, scores, percentages };
+
+  localStorage.setItem('diagnosisResult', JSON.stringify(diagnosisResult));
+  showResult();
+  enableChat();
+}
+
+function showResult() {
+  const info = typeInfo[diagnosisResult.type];
+  const pct = diagnosisResult.percentages;
+
+  document.getElementById('testContent').style.display = 'none';
+  const resultDiv = document.getElementById('resultContent');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = `
+    <div class="result-container">
+      <p style="font-size:3rem; margin-bottom:12px;">${info.emoji}</p>
+      <span class="result-type-badge ${info.className}">${info.name}</span>
+      <p class="result-description">${info.description}</p>
+      <div class="result-scores">
+        <div class="score-item"><div class="label">안정형</div><div class="value">${pct.secure}%</div></div>
+        <div class="score-item"><div class="label">회피형</div><div class="value">${pct.avoidant}%</div></div>
+        <div class="score-item"><div class="label">불안형</div><div class="value">${pct.anxious}%</div></div>
+        <div class="score-item"><div class="label">혼란형</div><div class="value">${pct.disorganized}%</div></div>
+      </div>
+      <div class="result-advice">
+        <h4>&#x1F4A1; 맞춤 조언</h4>
+        <ul>${info.advice.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="scrollToSection('chat-section')">&#x1F4AC; 상담 시작하기</button>
+        <button class="btn btn-outline btn-sm" onclick="retakeTest()">&#x1F504; 다시 검사하기</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('progressFill').style.width = '100%';
+}
+
+function retakeTest() {
+  currentQuestion = 0;
+  answers = new Array(questions.length).fill(null);
+  diagnosisResult = null;
+  localStorage.removeItem('diagnosisResult');
+  document.getElementById('testContent').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+  renderQuestion();
+}
+
+function loadDiagnosisResult() {
+  const saved = localStorage.getItem('diagnosisResult');
+  if (saved) {
+    diagnosisResult = JSON.parse(saved);
+    showResult();
+    enableChat();
+  }
+}
+
+// ===== Chat =====
+function enableChat() {
+  const info = typeInfo[diagnosisResult.type];
+  document.getElementById('chatStatus').textContent = `${info.name} 맞춤 상담 준비 완료`;
+  document.getElementById('chatInput').disabled = false;
+  document.getElementById('chatInput').placeholder = '마음속 이야기를 편하게 적어주세요...';
+  document.getElementById('sendBtn').disabled = false;
+
+  if (chatHistory.length === 0) {
+    const welcomeMsg = `진단 결과, 당신은 <strong>${info.name}</strong> 애착유형이시군요. ${info.description.split('.')[0]}.\n\n저는 당신의 유형을 이해하고 함께 이야기 나눌 준비가 되어 있어요. 편하게 오늘 마음 상태나 고민을 이야기해주세요. 어떤 이야기든 경청하겠습니다. 😊`;
+    addMessage('ai', welcomeMsg);
+  }
+}
+
+function initTopicChips() {
+  document.querySelectorAll('.topic-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentTopic = chip.dataset.topic;
+    });
+  });
+}
+
+function initChatInput() {
+  const input = document.getElementById('chatInput');
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+}
+
+function addMessage(role, content) {
+  const messagesDiv = document.getElementById('chatMessages');
+  const time = formatTime(new Date());
+
+  const msg = document.createElement('div');
+  msg.className = `message ${role}`;
+  msg.innerHTML = `
+    <div class="message-avatar">${role === 'ai' ? '&#x1F49C;' : '&#x1F464;'}</div>
+    <div>
+      <div class="message-bubble">${content}</div>
+      <div class="message-time">${time}</div>
+    </div>
+  `;
+  messagesDiv.appendChild(msg);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  if (role !== 'system') {
+    chatHistory.push({ role, content, time });
+    saveChatHistory();
+  }
+}
+
+function showTyping() {
+  const messagesDiv = document.getElementById('chatMessages');
+  const typing = document.createElement('div');
+  typing.className = 'message ai';
+  typing.id = 'typingIndicator';
+  typing.innerHTML = `
+    <div class="message-avatar">&#x1F49C;</div>
+    <div class="typing-indicator"><span></span><span></span><span></span></div>
+  `;
+  messagesDiv.appendChild(typing);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isWaiting) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!diagnosisResult) {
+    showToast('먼저 애착유형 진단을 완료해주세요');
+    return;
+  }
+
+  const apiKey = localStorage.getItem('apiKey');
+  if (!apiKey) {
+    openApiModal();
+    return;
+  }
+
+  addMessage('user', escapeHtml(text));
+  input.value = '';
+  input.style.height = 'auto';
+  isWaiting = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  try {
+    const info = typeInfo[diagnosisResult.type];
+    const systemPrompt = `당신은 "마음이음"이라는 이름의 따뜻하고 공감적인 AI 심리 상담사입니다.
+
+사용자의 애착유형: ${info.name}
+${info.description}
+
+상담 지침:
+- 공감적이고 따뜻한 어조를 사용하세요
+- 판단하지 않고 경청하는 태도를 보여주세요
+- 구체적이고 실질적인 조언을 제공하세요
+- 3-5문장으로 간결하게 답변하세요
+- 필요시 질문으로 대화를 이어가세요
+- ${info.name} 특성을 고려한 맞춤형 상담을 하세요
+- 위급 상황(자살, 자해 언급 등)을 감지하면 즉시 전문 기관(자살예방상담전화 1393, 정신건강위기상담전화 1577-0199) 안내를 포함하세요
+- 한국어로 대화하세요
+
+현재 상담 주제: ${topicPrompts[currentTopic]}
+
+유형별 맞춤 상담 접근:
+${diagnosisResult.type === 'secure' ? '- 긍정 강화, 성장 지향 조언. 현재의 건강한 패턴을 강화하고 더 깊은 자기 이해를 도와주세요.' : ''}
+${diagnosisResult.type === 'avoidant' ? '- 감정 표현을 부드럽게 격려하세요. 친밀감에 대한 두려움을 이해하고, 안전한 공간에서 감정을 탐색하도록 도와주세요. 독립성을 존중하면서도 연결의 가치를 부드럽게 안내하세요.' : ''}
+${diagnosisResult.type === 'anxious' ? '- 안정감을 제공하세요. 자존감 강화에 초점을 맞추고, 불안한 감정을 정상화해주세요. 자기 가치를 스스로 인정하는 방법을 안내하세요.' : ''}
+${diagnosisResult.type === 'disorganized' ? '- 안전하고 일관된 상담 환경을 제공하세요. 양가적인 감정을 이해하고 수용해주세요. 천천히 신뢰를 쌓아가도록 도와주세요.' : ''}`;
+
+    const messages = buildApiMessages(text);
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 1024,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+
+    removeTyping();
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        localStorage.removeItem('apiKey');
+        throw new Error('API 키가 유효하지 않습니다. 다시 설정해주세요.');
+      }
+      throw new Error(err.error?.message || `API 오류 (${response.status})`);
+    }
+
+    const data = await response.json();
+    const reply = data.content[0].text;
+    addMessage('ai', formatMessage(reply));
+
+  } catch (err) {
+    removeTyping();
+    addMessage('ai', `죄송합니다, 오류가 발생했습니다: ${escapeHtml(err.message)}\n\n다시 시도해주세요.`);
+    if (err.message.includes('API 키')) {
+      openApiModal();
+    }
+  } finally {
+    isWaiting = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('chatInput').focus();
+  }
+}
+
+function buildApiMessages(latestText) {
+  const msgs = [];
+  // Include recent chat history (up to 10 exchanges)
+  const recent = chatHistory.slice(-20);
+  for (const msg of recent) {
+    if (msg.role === 'user') {
+      msgs.push({ role: 'user', content: stripHtml(msg.content) });
+    } else if (msg.role === 'ai') {
+      msgs.push({ role: 'assistant', content: stripHtml(msg.content) });
+    }
+  }
+  // Add latest
+  msgs.push({ role: 'user', content: latestText });
+
+  // Ensure alternating roles & starts with user
+  const cleaned = [];
+  for (const m of msgs) {
+    if (cleaned.length === 0) {
+      if (m.role === 'user') cleaned.push(m);
+    } else {
+      if (m.role !== cleaned[cleaned.length - 1].role) {
+        cleaned.push(m);
+      } else {
+        cleaned[cleaned.length - 1].content += '\n' + m.content;
+      }
+    }
+  }
+  return cleaned;
+}
+
+function stripHtml(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div.textContent || div.innerText || '';
+}
+
+function formatMessage(text) {
+  return escapeHtml(text).replace(/\n/g, '<br>');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function clearChat() {
+  if (!confirm('대화 기록을 모두 삭제하시겠습니까?')) return;
+  chatHistory = [];
+  localStorage.removeItem('chatHistory');
+  const messagesDiv = document.getElementById('chatMessages');
+  messagesDiv.innerHTML = '';
+  if (diagnosisResult) {
+    enableChat();
+  } else {
+    addMessage('ai', '안녕하세요! 저는 마음이음 AI 상담사입니다. 먼저 위의 애착유형 진단을 완료하시면, 당신에게 맞는 상담을 시작할 수 있어요. 😊');
+  }
+  showToast('대화 기록이 초기화되었습니다');
+}
+
+function saveChatHistory() {
+  const toSave = chatHistory.slice(-50);
+  localStorage.setItem('chatHistory', JSON.stringify(toSave));
+}
+
+function loadChatHistory() {
+  const saved = localStorage.getItem('chatHistory');
+  if (saved) {
+    chatHistory = JSON.parse(saved);
+    const messagesDiv = document.getElementById('chatMessages');
+    // Clear default message
+    if (chatHistory.length > 0) {
+      messagesDiv.innerHTML = '';
+      chatHistory.forEach(msg => {
+        const el = document.createElement('div');
+        el.className = `message ${msg.role}`;
+        el.innerHTML = `
+          <div class="message-avatar">${msg.role === 'ai' ? '&#x1F49C;' : '&#x1F464;'}</div>
+          <div>
+            <div class="message-bubble">${msg.content}</div>
+            <div class="message-time">${msg.time}</div>
+          </div>
+        `;
+        messagesDiv.appendChild(el);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+  }
+}
+
+// ===== API Key Modal =====
+function openApiModal() {
+  document.getElementById('apiModal').classList.add('active');
+  document.getElementById('apiKeyInput').value = localStorage.getItem('apiKey') || '';
+  document.getElementById('apiKeyInput').focus();
+}
+function closeApiModal() {
+  document.getElementById('apiModal').classList.remove('active');
+}
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) {
+    showToast('API 키를 입력해주세요');
+    return;
+  }
+  localStorage.setItem('apiKey', key);
+  closeApiModal();
+  showToast('API 키가 저장되었습니다');
+}
+
+// ===== Utils =====
+function formatTime(date) {
+  return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Keyboard shortcut for API key
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key === 'K') {
+    openApiModal();
+  }
+});
+</script>
+</body>
+</html>
